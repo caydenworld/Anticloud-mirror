@@ -1,6 +1,6 @@
 import os
 
-from tinydb import TinyDB
+from tinydb import Query, TinyDB
 
 
 def check_os():
@@ -8,7 +8,16 @@ def check_os():
 
 
 def scan_files(folder):
-    os.listdir(folder)
+    with os.scandir(folder) as items:
+        for item in items:
+            db.insert(
+                {
+                    "name": item.name,
+                    "path": item.path,
+                    "is_file": item.is_file(),
+                    "is_dir": item.is_dir(),
+                }
+            )
 
 
 def windows():
@@ -17,12 +26,14 @@ def windows():
 
 def posix():
     print(scan_files("/home"))
+    print(os.getcwd())
 
 
 def init_db():
-    if "scan.json" not in os.listdir():
-        with TinyDB("scan.json", indent=4) as index:
-            scan_table = index.table(name="scan")
+    global db
+    global file
+    db = TinyDB("scan.json")
+    file = Query()
 
 
 def main():
