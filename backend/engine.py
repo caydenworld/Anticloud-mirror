@@ -40,52 +40,66 @@ def scan_files(folder):
             error(e)
 
 
-
-
-
-
-    pass
-
-
 def commands():
     help = {
-        "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result."
+        "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result. Optionally add a path at the end of the command to only search that folder.",
+        "help": "Displays the help list you're seeing now!",
+        "exit/q/leave/^C": "Exits the program.",
     }
+    return help
+
 
 def app():
+    is_refresh = (
+        input("Would you like to refresh your files? This could take a while. (y/n): ")
+        .strip()
+        .lower()
+    )
+
+    if is_refresh in ("y", "n"):
+        if is_refresh == "y":
+            if check_os() == "posix":
+                scan_files("/home")
+            elif check_os() == "nt":
+                scan_files("C:/")
+            else:
+                print(
+                    "Sorry! Anticloud doesn't support your operating system yet. Please post an issue on the repo with your os and the following log:\n"
+                    + check_os()
+                )
+
+            connection.close()
+
+    else:
+        print("Not a valid answer. Please try again.")
     while True:
-        is_refresh = (
-            input(
-                "Would you like to refresh your files? This could take a while. (y/n): "
-            )
+        print(
+            "\n\nWelcome to Anticloud: Your all-in-one searching and sorting solution!"
+        )
+
+        command = (
+            input("\n\nWhat would you like to do? ('help' for list of commands): ")
             .strip()
             .lower()
         )
-
-        if is_refresh in ("y", "n"):
-            if is_refresh == "y":
-                if check_os() is "posix"
-                    scan_files("/home")
-                elif check_os() is "nt":
-                    scan_files("C:/")
+        if "search" in command:
+            params = []
+            string = ""
+            for i in command:
+                if i != " ":
+                    string += i
                 else:
-                        print(
-                            "Sorry! Anticloud doesn't support your operating system yet. Please post an issue on the repo with your os and the following log:\n"
-                            + check_os()
-                        )
+                    params.append(string)
+                    string = ""
+            params.append(string)
 
-                connection.close()
-                print("Welcome to Anticloud: Your all-in-one searching and sorting solution!\n\n")
+        match command:
+            case "help":
+                for key, value in commands().items():
+                    print(key + ": " + value)
 
-                command = input("What would you like to do? ('help' for list of commands): ")
-
-                match command:
-                    case "help":
-                        for key, value in commands():
-                            print(key + ": " + value)
-
-        else:
-            print("Not a valid answer. Please try again.")
+            case "exit" | "leave" | "q":
+                break
 
 
 def init_db():
