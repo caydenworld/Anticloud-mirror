@@ -11,3 +11,7 @@ def upload(command: str):
         )
     else:
         print("That files doesn't exist.")
+
+
+def sort():
+    pass

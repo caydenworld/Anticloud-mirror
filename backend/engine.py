@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sorter import upload
+from sorter import sort, upload
 from tqdm import tqdm
 
 # region Search
@@ -157,7 +157,8 @@ def command_handeler(command):
             scan_files(Path.home())
             return
         case "sort":
-            pass
+            sort()
+            return
 
         case _:
             print("That's not a real command.")
@@ -169,14 +170,11 @@ def app():
         input("Would you like to refresh your files? This could take a while. (y/n): ")
         .strip()
         .lower()
-    )  # TODO Make it have time delay so it doesn't constantly popup.
+    )
 
-    if is_refresh in ("y", "n"):
-        if is_refresh == "y":
-            scan_files(Path.home())
+    if is_refresh == "y":
+        scan_files(Path.home())
 
-    else:
-        print("Not a valid answer. Please try again.")
     while True:
         print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
 
@@ -186,7 +184,6 @@ def app():
         command_handeler(command)
 
 
-# region Own_Folder
 def init_folder():
     directory = Path.home() / "Anticloud-Auto-Sort"
     directory.mkdir(exist_ok=True)
