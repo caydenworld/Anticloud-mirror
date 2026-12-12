@@ -3,6 +3,7 @@ import platform
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from sorter import sort, upload
@@ -166,14 +167,20 @@ def command_handeler(command):
 
 
 def app():
-    is_refresh = (
-        input("Would you like to refresh your files? This could take a while. (y/n): ")
-        .strip()
-        .lower()
-    )
+    with open("last_request.txt", "r") as f:
+        if (time.time() - float(f.read())) / 3600 > 2:
+            is_refresh = (
+                input(
+                    "Would you like to refresh your files? This could take a while. (y/n): "
+                )
+                .strip()
+                .lower()
+            )
 
-    if is_refresh == "y":
-        scan_files(Path.home())
+            if is_refresh == "y":
+                scan_files(Path.home())
+            with open("last_request.txt", "w") as f:
+                f.write(time.time())
 
     while True:
         print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
