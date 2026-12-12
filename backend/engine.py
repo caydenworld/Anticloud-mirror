@@ -16,28 +16,43 @@ def error(error):
 
 
 def scan_files(folder):
-    for root, dirs, files in tqdm(os.walk(".", onerror=error)):
+    for root, dirs, files in tqdm(os.walk(folder, onerror=error)):
         files = [f for f in files if f[0] != "."]
         dirs[:] = [d for d in dirs if d[0] != "."]
-        with sqlite3.connect("index.db") as connection:
-            cursor = connection.cursor()
-            insert_query = """
-    INSERT INTO Files (name, path, isfile, isdir) 
-    VALUES (?, ?, ?, ?);
-    """
-            for name in dirs + files:
-                path = os.path.join(root, name)
+        try:
+            with connection:
+                insert_query = """
+        INSERT INTO Files (name, path, isfile, isdir) 
+        VALUES (?, ?, ?, ?);
+        """
+                batch = []
+                for name in dirs + files:
+                    path = os.path.join(root, name)
 
-                batch = (name, path, os.path.isfile(path), os.path.isdir(path))
-        cursor.execute(insert_query, batch)
-        connection.commit()
+                    batch.append(
+                        (name, path, os.path.isfile(path), os.path.isdir(path)),
+                    )
+            connection.execute("PRAGMA journal_mode = WAL")
+            connection.execute("PRAGMA synchronous = OFF")
+            connection.executemany(insert_query, batch)
+            connection.commit()
+        except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
+            error(e)
 
 
-def windows():
+
+
+
+
     pass
 
 
-def posix():
+def commands():
+    help = {
+        "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result."
+    }
+
+def app():
     while True:
         is_refresh = (
             input(
@@ -49,15 +64,32 @@ def posix():
 
         if is_refresh in ("y", "n"):
             if is_refresh == "y":
-                scan_files("/home")
+                if check_os() is "posix"
+                    scan_files("/home")
+                elif check_os() is "nt":
+                    scan_files("C:/")
+                else:
+                        print(
+                            "Sorry! Anticloud doesn't support your operating system yet. Please post an issue on the repo with your os and the following log:\n"
+                            + check_os()
+                        )
+
+                connection.close()
+                print("Welcome to Anticloud: Your all-in-one searching and sorting solution!\n\n")
+
+                command = input("What would you like to do? ('help' for list of commands): ")
+
+                match command:
+                    case "help":
+                        for key, value in commands():
+                            print(key + ": " + value)
+
         else:
             print("Not a valid answer. Please try again.")
 
 
 def init_db():
-    with sqlite3.connect("index.db") as connection:
-        cursor = connection.cursor()
-
+    with connection:
         create_table_query = """
         CREATE TABLE IF NOT EXISTS Files (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,22 +101,16 @@ def init_db():
         );
         """
 
-        cursor.execute(create_table_query)
+        connection.execute(create_table_query)
 
         connection.commit()
 
 
 def main():
+    global connection
+    connection = sqlite3.connect("index.db")
     init_db()
-    if check_os() == "nt":
-        windows()
-    elif check_os() == "posix":
-        posix()
-    else:
-        print(
-            "Sorry! Anticloud doesn't support your operating system yet. Please post an issue on the repo with your os and the following log:\n"
-            + check_os()
-        )
+    app()
 
 
 if __name__ == "__main__":
