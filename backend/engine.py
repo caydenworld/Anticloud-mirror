@@ -93,8 +93,6 @@ def app():
                     + check_os()
                 )
 
-            connection.close()
-
     else:
         print("Not a valid answer. Please try again.")
     while True:
