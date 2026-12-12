@@ -22,6 +22,7 @@ def scan_files(folder):
         files = [f for f in files if f[0] != "."]
         dirs[:] = [d for d in dirs if d[0] != "."]
         try:
+            connection = sqlite3.connect("index.db")
             with connection:
                 insert_query = """
         INSERT INTO Files (name, path, isfile, isdir) 
@@ -38,17 +39,19 @@ def scan_files(folder):
             connection.execute("PRAGMA synchronous = OFF")
             connection.executemany(insert_query, batch)
             connection.commit()
+            connection.close()
         except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
             error(e)
 
 
 def search(term):
+    connection = sqlite3.connect("index.db")
     with connection:
         cursor = connection.cursor()
         select_query = f"SELECT * FROM Files WHERE name LIKE '%{term}%'"
         cursor.execute(select_query)
         topten = cursor.fetchmany(10)
-        connection.close
+        connection.close()
         return topten
 
 
@@ -157,6 +160,7 @@ def app():
 
 
 def init_db():
+    connection = sqlite3.connect("index.db")
     with connection:
         create_table_query = """
         CREATE TABLE IF NOT EXISTS Files (
@@ -172,11 +176,10 @@ def init_db():
         connection.execute(create_table_query)
 
         connection.commit()
+    connection.close()
 
 
 def main():
-    global connection
-    connection = sqlite3.connect("index.db")
     init_db()
     app()
 
