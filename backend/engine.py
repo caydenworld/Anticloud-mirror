@@ -133,7 +133,7 @@ def app():
                 print("directory only")
                 print("Name        Path")
                 for item in search(params[1]):
-                    if params[3] in item[2]:
+                    if params[2] in item[2]:
                         print(item[1] + "       " + item[2])
 
             elif change_dir and len(params) == 3:
