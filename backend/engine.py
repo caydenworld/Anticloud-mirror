@@ -22,7 +22,6 @@ def scan_files(folder):
         files = [f for f in files if f[0] != "."]
         dirs[:] = [d for d in dirs if d[0] != "."]
         try:
-            connection = sqlite3.connect("index.db")
             with connection:
                 insert_query = """
         INSERT INTO Files (name, path, isfile, isdir) 
@@ -39,19 +38,19 @@ def scan_files(folder):
             connection.execute("PRAGMA synchronous = OFF")
             connection.executemany(insert_query, batch)
             connection.commit()
-            connection.close()
+
         except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
             error(e)
 
 
 def search(term):
-    connection = sqlite3.connect("index.db")
+
     with connection:
         cursor = connection.cursor()
-        select_query = f"SELECT * FROM Files WHERE name LIKE '%{term}%'"
+        select_query = f"SELECT * FROM Files WHERE name LIKE '%{term}%' ORDER BY (name = '{term}') DESC, (name LIKE '{term}%') DESC, CASE WHEN (' ' || LOWER(name) || ' ') LIKE '% ' || LOWER('{term}') || ' %' THEN 0 ELSE 1 END, INSTR(name, '{term}'), LENGTH(name), name COLLATE NOCASE"  # ORDER BY...NOCASE was written by AI, as could not find exact order system I wanted online."
         cursor.execute(select_query)
         topten = cursor.fetchmany(10)
-        connection.close()
+
         return topten
 
 
@@ -79,7 +78,7 @@ def app():
         input("Would you like to refresh your files? This could take a while. (y/n): ")
         .strip()
         .lower()
-    )
+    )  # TODO Make it have time delay so it doesn't constantly popup.
 
     if is_refresh in ("y", "n"):
         if is_refresh == "y":
@@ -114,24 +113,18 @@ def app():
                     string = ""
             params.append(string)
 
-            print(params)
-
             if "-c" in params or "-changedir" in params:
                 change_dir = True
             else:
                 change_dir = False
-            print(change_dir)
-            print(len(params))
 
             if change_dir and len(params) == 4:
-                print("both")
                 for item in search(params[1]):
                     if params[3] in item[2]:
                         open_file_location(item[2])
                         break
 
             elif not change_dir and len(params) == 3:
-                print("directory only")
                 print("Name        Path")
                 for item in search(params[1]):
                     if params[2] in item[2]:
@@ -155,9 +148,14 @@ def app():
 
             case "exit" | "leave" | "q":
                 break
+            case "scan":
+                scan_files("/home")  # TODO Make parity with all OSs
+            case _:
+                print("That's not a real command.")
 
 
 def init_db():
+    global connection
     connection = sqlite3.connect("index.db")
     with connection:
         create_table_query = """
@@ -174,12 +172,12 @@ def init_db():
         connection.execute(create_table_query)
 
         connection.commit()
-    connection.close()
 
 
 def main():
     init_db()
     app()
+    connection.close()
 
 
 if __name__ == "__main__":
