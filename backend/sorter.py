@@ -1,0 +1,8 @@
+import os
+import shutil
+from pathlib import Path
+
+
+def upload(command: str):
+    path1 = command.strip().lower().removeprefix("upload ")
+    shutil.move(path1, f"{Path.home()}/Anticoud-Auto-Sort/{os.path.basename(path1)}")

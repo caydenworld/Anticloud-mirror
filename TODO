@@ -1,8 +1,9 @@
 Build GUI
-Make search flag for more than 10 results
-Implement own folder categorisation
-Make work on windows and mac
-Edit Codeberg Perms
-Work on Readme
+low - Make search flag for more than 10 results
+high - Implement own folder categorisation
+done - Make work on windows and mac
+low - Edit Codeberg Perms
+medium - Work on Readme
+add timeout for scan request
 
 // Good Night! That was all for today. Tune in tomorrow for more code ;)
