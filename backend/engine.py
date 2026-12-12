@@ -17,6 +17,8 @@ def error(error):
 
 def scan_files(folder):
     for root, dirs, files in tqdm(os.walk(".", onerror=error)):
+        files = [f for f in files if f[0] != "."]
+        dirs[:] = [d for d in dirs if d[0] != "."]
         with sqlite3.connect("index.db") as connection:
             cursor = connection.cursor()
             insert_query = """
@@ -26,14 +28,7 @@ def scan_files(folder):
             for name in dirs + files:
                 path = os.path.join(root, name)
 
-                batch = (
-                    {
-                        "name": name,
-                        "path": path,
-                        "isfile": os.path.isfile(path),
-                        "isdir": os.path.isdir(path),
-                    },
-                )
+                batch = (name, path, os.path.isfile(path), os.path.isdir(path))
         cursor.execute(insert_query, batch)
         connection.commit()
 
