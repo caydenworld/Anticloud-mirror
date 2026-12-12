@@ -140,22 +140,28 @@ def search_command_handeler(command):
 def command_handeler(command):
     if "search" in command:
         search_command_handeler(command)
+        return
     if "upload" in command:
         upload(command)
+        return
     match command:
         case "help":
             for key, value in help_commands().items():
                 print(key + ": " + value)
+                return
 
         case "exit" | "leave" | "q":
             sys.exit()
+            return
         case "scan":
             scan_files(Path.home())
+            return
         case "sort":
             pass
 
         case _:
             print("That's not a real command.")
+            return
 
 
 def app():
@@ -174,17 +180,15 @@ def app():
     while True:
         print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
 
-        command = (
-            input("\nWhat would you like to do? ('help' for list of commands): ")
-            .strip()
-            .lower()
-        )
+        command = input(
+            "\nWhat would you like to do? ('help' for list of commands): "
+        ).strip()
         command_handeler(command)
 
 
 # region Own_Folder
 def init_folder():
-    directory = Path.home() / "Anticoud-Auto-Sort"
+    directory = Path.home() / "Anticloud-Auto-Sort"
     directory.mkdir(exist_ok=True)
 
 
