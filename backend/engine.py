@@ -40,9 +40,19 @@ def scan_files(folder):
             error(e)
 
 
+def search(term):
+    with connection:
+        cursor = connection.cursor()
+        select_query = f"SELECT * FROM Files WHERE name LIKE '%{term}%'"
+        cursor.execute(select_query)
+        topten = cursor.fetchmany(10)
+        connection.close
+        return topten
+
+
 def commands():
     help = {
-        "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result. Optionally add a path at the end of the command to only search that folder.",
+        "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result. Optionally add a path at the end of the command to only search that folder. USAGE: search [search term] [options] [path/to/folder]",
         "help": "Displays the help list you're seeing now!",
         "exit/q/leave/^C": "Exits the program.",
     }
@@ -73,12 +83,10 @@ def app():
     else:
         print("Not a valid answer. Please try again.")
     while True:
-        print(
-            "\n\nWelcome to Anticloud: Your all-in-one searching and sorting solution!"
-        )
+        print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
 
         command = (
-            input("\n\nWhat would you like to do? ('help' for list of commands): ")
+            input("\nWhat would you like to do? ('help' for list of commands): ")
             .strip()
             .lower()
         )
@@ -92,6 +100,24 @@ def app():
                     params.append(string)
                     string = ""
             params.append(string)
+
+            print(params)
+
+            if "-c" in params or "-changedir" in params:
+                change_dir = True
+            else:
+                change_dir = False
+            print(change_dir)
+            print(len(params))
+
+            if change_dir and len(params) == 4:
+                print("both")
+            elif not change_dir and len(params) == 3:
+                print("directory only")
+            elif len(params) > 4:
+                print("Too many expressions. Try 'help' for command usage ;) ")
+            else:
+                print(search(params[1]))
 
         match command:
             case "help":
