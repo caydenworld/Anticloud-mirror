@@ -1,5 +1,7 @@
 import os
+import platform
 import sqlite3
+import subprocess
 
 from tqdm import tqdm
 
@@ -48,6 +50,16 @@ def search(term):
         topten = cursor.fetchmany(10)
         connection.close
         return topten
+
+
+def open_file_location(path):
+    match platform.system():
+        case "Darwin":
+            subprocess.call(("open", path))
+        case "Windows":
+            os.startfile(path)
+        case _:
+            subprocess.call(("xdg-open", path))
 
 
 def commands():
@@ -112,12 +124,28 @@ def app():
 
             if change_dir and len(params) == 4:
                 print("both")
+                for item in search(params[1]):
+                    if params[3] in item[2]:
+                        open_file_location(item[2])
+                        break
+
             elif not change_dir and len(params) == 3:
                 print("directory only")
+                print("Name        Path")
+                for item in search(params[1]):
+                    if params[3] in item[2]:
+                        print(item[1] + "       " + item[2])
+
+            elif change_dir and len(params) == 3:
+                path = search(params[1])[0][2]
+                open_file_location(path)
+
             elif len(params) > 4:
                 print("Too many expressions. Try 'help' for command usage ;) ")
             else:
-                print(search(params[1]))
+                print("Name        Path")
+                for item in search(params[1]):
+                    print(item[1] + "       " + item[2])
 
         match command:
             case "help":
