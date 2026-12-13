@@ -6,6 +6,5 @@ low - Edit Codeberg Perms
 medium - Work on Readme
 done - add timeout for scan request
 high - Make GUI
-high - delete db on scan
+done - delete db on scan
 
-// That might be it for now. See you tomorrow.

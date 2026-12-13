@@ -20,6 +20,10 @@ def error(error):
 
 
 def scan_files(folder):
+    with connection:
+        delete_query = "DELETE FROM Files;"
+        connection.execute(delete_query)
+        connection.commit()
     for root, dirs, files in tqdm(os.walk(folder, onerror=error)):
         files = [f for f in files if f[0] != "."]
         dirs[:] = [d for d in dirs if d[0] != "."]
@@ -36,8 +40,6 @@ def scan_files(folder):
                     batch.append(
                         (name, path, os.path.isfile(path), os.path.isdir(path)),
                     )
-            connection.execute("PRAGMA journal_mode = WAL")
-            connection.execute("PRAGMA synchronous = OFF")
             connection.executemany(insert_query, batch)
             connection.commit()
 
@@ -91,7 +93,9 @@ def init_db():
         """
 
         connection.execute(create_table_query)
-
+        connection.commit()
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA synchronous = OFF")
         connection.commit()
 
 
