@@ -91,7 +91,7 @@ def help_commands():
 # initialises the connection to the db and creates it if it doesn't exist.
 def init_db():
     global connection
-    connection = sqlite3.connect("index.db")
+    connection = sqlite3.connect(f"{Path.home()}/.Anticloud-Data/index.db")
     with connection:
         create_table_query = """
         CREATE TABLE IF NOT EXISTS Files (
@@ -164,7 +164,7 @@ def command_handeler(command):
         return
     if "upload" in command:
         upload(command)
-        scan_files(f"{Path.home()}/Anticloud-Auto-Sort/")
+        scan_files(Path.home())
         return
     # handles commands with no options
     match command:
@@ -188,7 +188,7 @@ def command_handeler(command):
 # Asks the user for scan on timeout, contains the main loop of asking for user input
 def app():
     # reads last_request.txt to see time difference to current time.
-    with open("last_request.txt", "r") as f:
+    with open(f"{Path.home()}/.Anticloud-Data/last_request.txt", "r") as f:
         if (time.time() - float(f.read())) / 3600 > 2:
             is_refresh = (
                 input(
@@ -200,7 +200,7 @@ def app():
 
             if is_refresh == "y":
                 scan_files(Path.home())
-            with open("last_request.txt", "w") as f:
+            with open(f"{Path.home()}/.Anticloud-Data/last_request.txt", "w") as f:
                 f.write(str(time.time()))
     # main loop logic
     while True:
@@ -216,8 +216,8 @@ def app():
 def init_folder():
     directory = Path.home() / "Anticloud-Auto-Sort"
     directory.mkdir(exist_ok=True)
-    if not Path("last_request.txt").exists():
-        with open("last_request.txt", "w") as f:
+    if not Path(f"{Path.home()}/.Anticloud-Data/last_request.txt").exists():
+        with open(f"{Path.home()}/.Anticloud-Data/last_request.txt", "w") as f:
             f.write(str(time.time()))
 
 
