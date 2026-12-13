@@ -91,6 +91,7 @@ def help_commands():
 # initialises the connection to the db and creates it if it doesn't exist.
 def init_db():
     global connection
+    os.makedirs(f"{Path.home()}/.Anticloud-Data/", exist_ok=True)
     connection = sqlite3.connect(f"{Path.home()}/.Anticloud-Data/index.db")
     with connection:
         create_table_query = """
