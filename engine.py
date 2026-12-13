@@ -1,3 +1,4 @@
+# imports
 import os
 import platform
 import sqlite3
@@ -13,6 +14,7 @@ from sorter import upload
 # region Search
 
 
+# called on error
 def error(error):
     print(
         "Oh noes! I screwed up... Maybe... Well, your obviously smart enough to be able to read this error log, now if you could just open an issue on the github and fix it for me...\n"
@@ -20,11 +22,14 @@ def error(error):
     )
 
 
+# scans files
 def scan_files(folder):
+    # connect to the db, delete existing data
     with connection:
         delete_query = "DELETE FROM Files;"
         connection.execute(delete_query)
         connection.commit()
+    # iterate over all files in directory, then adds name, path and file/folder metadata into the database.
     for root, dirs, files in tqdm(os.walk(folder, onerror=error)):
         files = [f for f in files if f[0] != "."]
         dirs[:] = [d for d in dirs if d[0] != "."]
@@ -48,6 +53,7 @@ def scan_files(folder):
             error(e)
 
 
+# Looks up user input in the database, then returns top 10 results. AI DISCLOSURE: ORDER BY...NOCASE was written by AI, as could not find exact order system I wanted online.
 def search(term):
 
     with connection:
@@ -59,6 +65,7 @@ def search(term):
         return topten
 
 
+# Detects user's OS and asks OS to open the file in default app
 def open_file_location(path):
     match platform.system():
         case "Darwin":
@@ -69,6 +76,7 @@ def open_file_location(path):
             subprocess.call(("xdg-open", path))
 
 
+# List of commands and descriptions for the help command
 def help_commands():
     help = {
         "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result. Optionally add a path at the end of the command to only search that folder. USAGE: search [search term] [options] [path/to/folder]",
@@ -80,6 +88,7 @@ def help_commands():
     return help
 
 
+# initialises the connection to the db and creates it if it doesn't exist.
 def init_db():
     global connection
     connection = sqlite3.connect("index.db")
@@ -102,7 +111,9 @@ def init_db():
         connection.commit()
 
 
+# splits the command into parts, then detects what the command contains, and executes appropriate functions.
 def search_command_handeler(command):
+    # Splits the user input into components at the " " seperator.
     params = []
     string = ""
     for i in command:
@@ -112,7 +123,7 @@ def search_command_handeler(command):
             params.append(string)
             string = ""
     params.append(string)
-
+    # Command Handeling logic based on components
     if "-c" in params or "-changedir" in params:
         change_dir = True
     else:
@@ -145,7 +156,9 @@ def search_command_handeler(command):
 # endregion
 
 
+# Takes user input and calls appropriate function
 def command_handeler(command):
+    # handles commands with extra options
     if "search" in command:
         search_command_handeler(command)
         return
@@ -153,6 +166,7 @@ def command_handeler(command):
         upload(command)
         scan_files(f"{Path.home()}/Anticloud-Auto-Sort/")
         return
+    # handles commands with no options
     match command:
         case "help":
             for key, value in help_commands().items():
@@ -171,7 +185,9 @@ def command_handeler(command):
             return
 
 
+# Asks the user for scan on timeout, contains the main loop of asking for user input
 def app():
+    # reads last_request.txt to see time difference
     with open("last_request.txt", "r") as f:
         if (time.time() - float(f.read())) / 3600 > 2:
             is_refresh = (

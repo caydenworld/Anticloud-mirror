@@ -10,3 +10,4 @@ done - delete db on scan
 canceled - Make Server
 medium - Comment Code
 high - Package for easy install
+high - on folder init make sure last_request.txt exists.
