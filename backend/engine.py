@@ -162,6 +162,20 @@ def command_handeler(command):
         case "scan":
             scan_files(Path.home())
             return
+        case "gui":
+            from server import run_server
+
+            run_server()
+            subprocess.run(
+                [
+                    "python3",
+                    "-m",
+                    "http.server",
+                    "--directory",
+                    os.path.dirname(os.path.dirname(__file__)) + "/frontend/dist",
+                ],
+                check=True,
+            )
 
         case _:
             print("That's not a real command.")
