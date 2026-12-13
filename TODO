@@ -8,6 +8,6 @@ done - add timeout for scan request
 canceled - Make GUI (Out of scope for this project, I have no idea what I'm doing. Will make another project for learning web dev.)
 done - delete db on scan
 canceled - Make Server
-medium - Comment Code
+done - Comment Code
 high - Package for easy install
-high - on folder init make sure last_request.txt exists.
+done - on folder init make sure last_request.txt exists.

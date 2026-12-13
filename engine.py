@@ -187,7 +187,7 @@ def command_handeler(command):
 
 # Asks the user for scan on timeout, contains the main loop of asking for user input
 def app():
-    # reads last_request.txt to see time difference
+    # reads last_request.txt to see time difference to current time.
     with open("last_request.txt", "r") as f:
         if (time.time() - float(f.read())) / 3600 > 2:
             is_refresh = (
@@ -202,7 +202,7 @@ def app():
                 scan_files(Path.home())
             with open("last_request.txt", "w") as f:
                 f.write(str(time.time()))
-
+    # main loop logic
     while True:
         print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
 
@@ -212,11 +212,16 @@ def app():
         command_handeler(command)
 
 
+# initialises the auto sort folder and last_request.txt file
 def init_folder():
     directory = Path.home() / "Anticloud-Auto-Sort"
     directory.mkdir(exist_ok=True)
+    if not Path("last_request.txt").exists():
+        with open("last_request.txt", "w") as f:
+            f.write(str(time.time()))
 
 
+# Entry point. Initialises everything and starts main loop
 def main():
     init_db()
     init_folder()
