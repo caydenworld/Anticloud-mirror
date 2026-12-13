@@ -1,9 +1,11 @@
 Build GUI
-low - Make search flag for more than 10 results
+canceled - Make search flag for more than 10 results
 high - Implement own folder categorisation
 done - Make work on windows and mac
 low - Edit Codeberg Perms
 medium - Work on Readme
 done - add timeout for scan request
+high - Make GUI
+high - delete db on scan
 
 // That might be it for now. See you tomorrow.

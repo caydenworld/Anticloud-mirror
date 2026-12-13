@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from sorter import sort, upload
+from sorter import upload
 from tqdm import tqdm
 
 # region Search
@@ -144,6 +144,7 @@ def command_handeler(command):
         return
     if "upload" in command:
         upload(command)
+        scan_files(f"{Path.home()}/Anticloud-Auto-Sort/")
         return
     match command:
         case "help":
@@ -156,9 +157,6 @@ def command_handeler(command):
             return
         case "scan":
             scan_files(Path.home())
-            return
-        case "sort":
-            sort()
             return
 
         case _:
@@ -180,7 +178,7 @@ def app():
             if is_refresh == "y":
                 scan_files(Path.home())
             with open("last_request.txt", "w") as f:
-                f.write(time.time())
+                f.write(str(time.time()))
 
     while True:
         print("\nWelcome to Anticloud: Your all-in-one searching and sorting solution!")
@@ -197,6 +195,7 @@ def init_folder():
 
 
 def main():
+    print(time.time())
     init_db()
     init_folder()
     app()
