@@ -6,8 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-from sorter import upload
 from tqdm import tqdm
+
+from sorter import upload
 
 # region Search
 
@@ -53,7 +54,7 @@ def search(term):
         cursor = connection.cursor()
         select_query = f"SELECT * FROM Files WHERE name LIKE '%{term}%' ORDER BY (name = '{term}') DESC, (name LIKE '{term}%') DESC, CASE WHEN (' ' || LOWER(name) || ' ') LIKE '% ' || LOWER('{term}') || ' %' THEN 0 ELSE 1 END, INSTR(name, '{term}'), LENGTH(name), name COLLATE NOCASE"  # ORDER BY...NOCASE was written by AI, as could not find exact order system I wanted online."
         cursor.execute(select_query)
-        topten = cursor.fetchmany()
+        topten = cursor.fetchmany(10)
 
         return topten
 
@@ -73,6 +74,8 @@ def help_commands():
         "search": "Command used to search your files and provide a path for it. Use -c or --changedir to auto change working directory to top result. Optionally add a path at the end of the command to only search that folder. USAGE: search [search term] [options] [path/to/folder]",
         "help": "Displays the help list you're seeing now!",
         "exit/q/leave/^C": "Exits the program.",
+        "scan": "Scans your computer's files for fast search. WARNING: Depending on the number of files, this could take a while.",
+        "upload": "Uploads a file to the auto-sort folder and rescans your pc. USAGE: upload [path/to/file]",
     }
     return help
 
@@ -153,8 +156,8 @@ def command_handeler(command):
     match command:
         case "help":
             for key, value in help_commands().items():
-                print(key + ": " + value)
-                return
+                print(key + ": " + value + "\n")
+            return
 
         case "exit" | "leave" | "q":
             sys.exit()
