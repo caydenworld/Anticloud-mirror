@@ -1,12 +1,12 @@
 Build GUI
 canceled - Make search flag for more than 10 results
-high - Implement own folder categorisation
+done - Implement own folder categorisation
 done - Make work on windows and mac
 low - Edit Codeberg Perms
 medium - Work on Readme
 done - add timeout for scan request
-high - Make GUI
+canceled - Make GUI (Out of scope for this project, I have no idea what I'm doing. Will make another project for learning web dev.)
 done - delete db on scan
-high - Make Server
+canceled - Make Server
 medium - Comment Code
 
