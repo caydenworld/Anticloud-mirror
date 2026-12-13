@@ -1,0 +1,53 @@
+
+name: Build Anticloud for macOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  macos:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Build application
+        run: >
+          uv run --with pyinstaller==6.22.3
+          pyinstaller --clean --noconfirm --onedir
+          --name Anticloud --paths src engine.py
+
+      - name: Prepare DMG contents
+        run: |
+          mkdir -p dmg-staging
+          cp -R dist/Anticloud dmg-staging/
+
+      - name: Create DMG
+        run: |
+          hdiutil create \
+            -volname "Anticloud" \
+            -srcfolder dmg-staging \
+            -ov \
+            -format UDZO \
+            dist/Anticloud-macOS-arm64.dmg
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anticloud-macOS-arm64
+          path: dist/Anticloud-macOS-arm64.dmg
